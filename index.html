@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="style.css" />
+    <script src="jquery.js"></script>
+    <title>Document</title>
+  </head>
+  <body>
+
+    <label for="categories">Choose a category : </label>
+    <select name="categories" id="categories"></select>
+
+    <label for="statuses">Choose a status : </label>
+    <select name="statuses" id="statuses"></select>
+
+    <label for="name">name : </label>
+    <input id="name" type="text">
+
+    <label for="description">description : </label>
+    <textarea name="description" id="description"></textarea>
+
+    <label for="price">price : </label>
+    <input id="price" type="number">
+
+    <br>
+
+    <button id="products-loader" type="submit">Load Product</button>
+
+    <script>
+
+    // building ทั้ง Document โดยไม่ต้องรอ Event ทำตั้งแต่เปิด Document HTML
+      $(document).ready(function () {
+
+        // Fetch API 
+        $.ajax({
+          url: "http://localhost:5139/categories", // เซ็ต URL API 
+          method: "GET", // เซ็ต Method ที่ต้องการ
+          success: function (res) { // เมื่อ Success จะทำอะไร
+            console.log(res); // แสดง response ผ่าน console.log
+            res.forEach((element) => { // เพราะ data ที่ได้จาก res เป็น array เราจะ loop เพื่อแสดงผล
+              $("#categories").append( // เพิ่มลูกของ html element จาก selelct id categories
+                `<option value="${element.id}">${element.name}</option>` // ข้อมูลที่ถูกเพิ่มเข้าไปยัง element ของ selelct id = categories
+              );
+            });
+          },
+          error: function(err){
+            console.log(err)
+          }
+        });
+      });
+
+      // building ทั้ง Document โดยไม่ต้องรอ Event ทำตั้งแต่เปิด Document HTMLt
+      $(document).ready(function () {
+
+        // Fetch API
+        $.ajax({
+          url: "http://localhost:5139/product-statuses", // เซ็ต URL API 
+          method: "GET", // เซ็ต Method ที่ต้องการ
+          success: function (res) { // เมื่อ Success จะทำอะไร
+            console.log(res); // แสดง response ผ่าน console.log
+            res.forEach((element) => { // เพราะ data ที่ได้จาก res เป็น array เราจะ loop เพื่อแสดงผล
+
+                // เช็คก่อนเพราะต้องการให้ Data ที่แสดงผลเป็นภาษาไทยเข้าใจง่าย ด้วย swicth case
+              switch (element.name) {
+                case "COMING_SOON": {
+                  $("#statuses").append(
+                    `<option value="${element.id}">จะขายเร็ว ๆ นี้</option>`
+                  );
+                  break;
+                }
+                case "DISCONTINUED": {
+                  $("#statuses").append(
+                    `<option value="${element.id}">เลิกผลิต</option>`
+                  );
+                  break;
+                }
+                case "HIDDEN": {
+                  $("#statuses").append(
+                    `<option value="${element.id}">ซ่อนเฉพาะหน้าลูกค้า</option>`
+                  );
+                  break;
+                }
+              }
+            });
+          },
+          error: function(err){
+            console.log(err)
+          }
+        });
+      });
+
+      // building ส่วน # หรือ id = "products-loader"
+      $("#products-loader").click(function () {
+
+        // binding ข้อมูลจาก Tag Id โดย Id จะใช้ # เป็นตัวสื่อว่ามันคือ Id แต่ถ้าเป็น class จะใช้ . ตามด้วยชื่อที่เราตั้งไว้ใน element
+        const data = {
+            name: $("#name").val(), 
+            description: $("#description").val(),
+            price: $("#price").val(),
+            status_id: $("#statuses").val(),
+            category_id: $("#categories").val()
+        };
+
+        // Fecth API
+        $.ajax({
+            url: "http://localhost:5139/products", // เซ็ต URL API 
+            method: "POST", // เซ็ต Method ที่ต้องการ
+            contentType: "application/json", // กำหนดว่าจะส่งข้อมูลแบบใด
+            data: JSON.stringify(data), // แปลงจาก Javascript Object เป็น Json String
+            success: function(res){ // เมื่อ success จะทำอะไร
+                console.log("บันทึกข้อมูลสำเร็จ : ", res);
+                alert("บันทึกสำเร็จ");
+            },
+            error: function(err){ // เมื่อ error จะทำอะไร
+                console.error("Error : ", err)
+            }
+        })
+      });
+
+    </script>
+  </body>
+</html>
